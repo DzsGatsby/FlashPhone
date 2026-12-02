@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ deb26d8962f6 -->
+<!-- translated-from: README.md @ 1e49a46333d5 -->
 
 <div align="center">
   <img src="../../app/src/main/res/drawable-nodpi/flash_phone_launcher.png" width="104" alt="Flash 圖示" />
@@ -34,6 +34,10 @@
 1.1.0 新增可選用的私人控制平台：Android、iPhone 與電腦瀏覽器可共用同一位機主的裝置清單、電話任務、文字轉錄及受保護的錄音。將 Android 執行裝置一次性加入帳號，並在其設定中明確啟用遠端電話任務。網頁與七個 `flashphone_*` MCP 工具操作同一組任務，也能取得最終結果；接受撥號請求不會被當作對話已完成。詳見[設定與使用指南（簡體中文）](../../tools/control-plane/README.md)及 [Codex / Grok Bot 技能（簡體中文）](../../tools/flashphone-client/skill/SKILL.md)。
 
 Mac/iPhone 橋接仍屬實驗功能，目前開發機受 Apple 的 iCloud/FaceTime 帳號要求阻擋。實際通話控制與電信雙向音訊尚未驗證，這些檢查通過前，橋接端不會宣告具備撥號能力。iPhone 上的網頁控制台可獨立作為控制端，不依賴該 iPhone 執行電話。見 [Mac 橋接狀態與設定（英文）](../../tools/mac-bridge/README.md)。
+
+### 供其他代理使用的遠端 MCP
+
+支援遠端 Streamable HTTP 的代理可用獨立且綁定裝置的憑證連線至控制台的 HTTPS `/mcp`，不依賴小逗。代理提交通話草稿；機主在「裝置與授權」核對號碼、目的和限制並核准後才撥號。以同一個任務 ID 追蹤通話、逐字稿和摘要；請求受理、通話結束和達成目標是不同的狀態。 [遠端設定與授權說明](../../tools/control-plane/README.md)。
 
 ## 服務與資料
 

@@ -14,6 +14,41 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CallDtmfBridgeTest {
+    @Test fun `two menu turns route simulated model choices to the phone tone executor in order`() = runBlocking {
+        val fixture = Fixture()
+        val transcripts = Channel<Pair<String, String>>(4)
+        val tones = mutableListOf<String>()
+        val executor = CallDtmfExecutor()
+        val budget = CallDtmfBudget()
+        val job = launch {
+            fixture.bridge.run(fixture.session, "", null, { role, text -> check(transcripts.trySend(role to text).isSuccess) },
+                sendDtmf = { digits ->
+                    executor.send(digits, { true }, { tones += "play:$it" }, { tones += "stop" }, budget)
+                })
+        }
+        try {
+            withTimeout(4_000) {
+                val menu = listOf("For store hours press 2." to '2', "For Sunday hours press 1." to '1')
+                for ((index, turn) in menu.withIndex()) {
+                    val (prompt, digit) = turn
+                    fixture.menu("menu-$index", prompt)
+                    assertEquals("caller" to prompt, transcripts.receive())
+                    assertEquals(index * 2, tones.size) // Transcription alone never sends keys.
+                    // Stand in for the remote model's decision; no network or carrier is used.
+                    fixture.request("choose-$index", digit.toString())
+                    val reply = fixture.results.receive()
+                    assertEquals("choose-$index", reply["call_id"]!!.jsonPrimitive.content)
+                    assertEquals("submitted", result(reply)["status"]!!.jsonPrimitive.content)
+                    assertEquals(1, result(reply)["sent_digits"]!!.jsonPrimitive.int)
+                    assertFalse(result(reply)["remote_confirmed"]!!.jsonPrimitive.boolean)
+                }
+                fixture.menu("answer", "We open Sunday at nine.")
+                assertEquals("caller" to "We open Sunday at nine.", transcripts.receive())
+                assertEquals(listOf("play:2", "stop", "play:1", "stop"), tones)
+            }
+        } finally { job.cancelAndJoin(); fixture.close() }
+    }
+
     @Test fun `key execution leaves audio responsive and rejects simultaneous requests without sending twice`() = runBlocking {
         val fixture = Fixture()
         val started = CompletableDeferred<Unit>()
@@ -113,6 +148,15 @@ class CallDtmfBridgeTest {
             receive("""{"type":"session.updated"}""")
         }
         fun receive(frame: String) = session.listener.onMessage(socket, frame)
+        fun menu(id: String, text: String) {
+            receive(buildJsonObject {
+                put("type", "conversation.item.input_audio_transcription.started"); put("item_id", id)
+            }.toString())
+            receive(buildJsonObject {
+                put("type", "conversation.item.input_audio_transcription.completed")
+                put("item_id", id); put("transcript", text)
+            }.toString())
+        }
         fun request(id: String, digits: String) = receive(buildJsonObject {
             put("type", "response.function_call_arguments.done")
             putJsonArray("items") { addJsonObject {

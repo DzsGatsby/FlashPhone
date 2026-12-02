@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ deb26d8962f6 -->
+<!-- translated-from: README.md @ 1e49a46333d5 -->
 
 <div align="center">
   <img src="../../app/src/main/res/drawable-nodpi/flash_phone_launcher.png" width="104" alt="Flash のアイコン" />
@@ -34,6 +34,10 @@
 バージョン1.1.0では、任意で使えるプライベートな制御基盤が加わります。Android、iPhone、パソコンのブラウザで、同じ所有者の端末一覧、電話タスク、文字起こし、保護された録音を共有できます。Androidの実行端末を一度アカウントに登録し、端末の設定でリモート電話タスクを明示的に有効にしてください。ブラウザと7つの `flashphone_*` MCPツールは同じタスクを扱い、最終結果まで取得できます。発信リクエストの受け付けを会話の完了として報告することはありません。[設定・利用ガイド（簡体字中国語）](../../tools/control-plane/README.md)と [Codex / Grok Bot スキル（簡体字中国語）](../../tools/flashphone-client/skill/SKILL.md)を参照してください。
 
 Mac/iPhoneブリッジは実験段階で、現在は開発機でAppleのiCloud/FaceTimeアカウント要件により利用がブロックされています。実際の通話操作とキャリア回線の双方向音声は未検証で、これらの確認が済むまでブリッジは発信機能を利用可能として通知しません。iPhoneのWebコンソールは、そのiPhoneで電話を実行できるかどうかとは独立してコントローラーとして利用できます。[Macブリッジの状況と設定（英語）](../../tools/mac-bridge/README.md)を参照してください。
+
+### エージェント向けリモート MCP
+
+対応するエージェントは、端末に紐づけた専用の認証情報で、管理画面の HTTPS `/mcp` に接続できます。エージェントが通話の下書きを提出し、所有者が「端末とアクセス」で番号・目的・制約を確認して承認した後に発信します。同じタスク ID で通話・文字起こし・要約を追跡できます。依頼の受理、通話終了、目的の達成は別々です。小逗のアカウントは不要です。 [リモート接続と承認のガイド](../../tools/control-plane/README.md)。
 
 ## サービスとデータ
 

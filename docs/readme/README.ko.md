@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ deb26d8962f6 -->
+<!-- translated-from: README.md @ 1e49a46333d5 -->
 
 <div align="center">
   <img src="../../app/src/main/res/drawable-nodpi/flash_phone_launcher.png" width="104" alt="Flash 아이콘" />
@@ -34,6 +34,10 @@
 1.1.0 버전에는 선택적으로 사용하는 비공개 제어 서비스가 추가됩니다. Android, iPhone, 데스크톱 브라우저에서 한 소유자의 기기 목록, 전화 작업, 대화 텍스트와 보호된 녹음을 공유할 수 있습니다. Android 실행 기기를 계정에 한 번 등록하고 해당 기기의 설정에서 원격 전화 작업을 명시적으로 켜세요. 브라우저와 7개의 `flashphone_*` MCP 도구는 동일한 작업을 사용하며 최종 결과도 가져올 수 있습니다. 발신 요청이 접수되었다고 대화가 완료된 것으로 보고하지 않습니다. [설정 및 사용 안내(중국어 간체)](../../tools/control-plane/README.md)와 [Codex / Grok Bot 스킬(중국어 간체)](../../tools/flashphone-client/skill/SKILL.md)을 참조하세요.
 
 Mac/iPhone 브리지는 실험 단계이며, 현재 개발 기기에서는 Apple의 iCloud/FaceTime 계정 요구 사항으로 사용이 차단되어 있습니다. 실제 통화 제어와 통신사 회선의 양방향 오디오는 아직 검증되지 않았습니다. 이 검사를 통과하기 전에는 브리지가 발신 기능을 제공한다고 알리지 않습니다. iPhone의 웹 콘솔은 해당 iPhone이 전화를 실행할 수 있는지와 관계없이 제어기로 사용할 수 있습니다. [Mac 브리지 상태 및 설정(영어)](../../tools/mac-bridge/README.md)을 참조하세요.
+
+### 에이전트용 원격 MCP
+
+호환되는 에이전트는 기기에 연결된 별도 자격 증명으로 콘솔의 HTTPS `/mcp`에 접속할 수 있습니다. 에이전트가 통화 초안을 제출하면 소유자가 ‘기기 및 접근 권한’에서 전화번호, 목적, 제한을 확인하고 승인한 뒤에만 전화가 걸립니다. 하나의 작업 ID로 통화, 녹취 텍스트, 요약을 추적하며 요청 접수, 통화 종료, 목표 달성은 별개입니다. 샤오더우(小逗) 계정은 필요하지 않습니다. [원격 설정 및 승인 안내](../../tools/control-plane/README.md).
 
 ## 서비스 및 데이터
 

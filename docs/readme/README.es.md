@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ deb26d8962f6 -->
+<!-- translated-from: README.md @ 1e49a46333d5 -->
 
 <div align="center">
   <img src="../../app/src/main/res/drawable-nodpi/flash_phone_launcher.png" width="104" alt="Icono de Flash" />
@@ -34,6 +34,10 @@ Si ya tienes la aplicación, usa **Acerca de → Buscar actualizaciones** (icono
 La versión 1.1.0 añade un servicio de control privado opcional: Android, iPhone y los navegadores de escritorio comparten la lista de dispositivos, las tareas telefónicas, las transcripciones y las grabaciones protegidas de un mismo propietario. Registra una sola vez el dispositivo Android que ejecutará las llamadas y activa expresamente las tareas telefónicas remotas en sus ajustes. El navegador y las siete herramientas MCP `flashphone_*` utilizan las mismas tareas y permiten consultar sus resultados finales; la recepción de una solicitud de llamada no se presenta como una conversación completada. Consulta la [guía de configuración y uso (chino simplificado)](../../tools/control-plane/README.md) y la [skill para Codex / Grok Bot (chino simplificado)](../../tools/flashphone-client/skill/SKILL.md).
 
 El puente Mac/iPhone es experimental y actualmente está bloqueado en el equipo de desarrollo por el requisito de cuenta de iCloud/FaceTime de Apple. El control real de llamadas y el audio bidireccional de la línea del operador siguen sin verificar; el puente no anuncia capacidad para llamar hasta que se superen esas comprobaciones. La consola web en un iPhone ya puede funcionar como controlador, independientemente de que ese iPhone pueda ejecutar las llamadas. Consulta el [estado y la configuración del puente Mac (inglés)](../../tools/mac-bridge/README.md).
+
+### MCP remoto para agentes
+
+Los agentes compatibles pueden conectarse al endpoint HTTPS `/mcp` del panel con una credencial independiente vinculada al dispositivo. El agente envía un borrador; Flash solo marca después de que el titular apruebe el número, el objetivo y los límites en «Dispositivos y acceso». El mismo ID permite seguir la llamada, la transcripción y el resumen. Aceptar la solicitud, finalizar la llamada y cumplir el objetivo son estados distintos. No se necesita una cuenta de Xiaodou. [Guía de configuración y autorización](../../tools/control-plane/README.md).
 
 ## Servicio y datos
 

@@ -1,4 +1,4 @@
-<!-- translated-from: README.md @ deb26d8962f6 -->
+<!-- translated-from: README.md @ 1e49a46333d5 -->
 
 <div align="center">
   <img src="../../app/src/main/res/drawable-nodpi/flash_phone_launcher.png" width="104" alt="Flash 图标" />
@@ -21,10 +21,6 @@
 - **回看原话和任务。** 结束后核对通话文字与任务、回放本机双声道录音，标记处理结果，或将旧任务复制成新草稿。
 - **连续处理工作。** 首页、记录、外呼任务、接听规则与设置使用常驻导航。可搜索筛选记录、切换详情、复制或导出文字；未发送的任务加密保存在本机，重启后可恢复。复用记录只创建草稿，不会直接拨号。
 
-## 给其他 Agent 用
-
-支持远程 Streamable HTTP 的 Agent 可通过控制台的 `/mcp` 接入，不依赖「小逗」作为操作端。Agent 提交草稿；机主在「设备与授权」核对号码、目标和限制并批准后才拨号。通话、转写和总结用同一个任务 ID 跟进，电话结束不等于目标完成。[远程接入说明](../../tools/control-plane/README.md)。
-
 ## 安装与上手
 
 1. 使用 Android 12 或更新版本及可用 SIM。打开 [GitHub 最新版](https://github.com/DzsGatsby/FlashPhone/releases/latest)，下载 `FlashPhone-vX.Y.Z.apk`，按系统提示安装。若系统提示，为打开 APK 的应用允许安装权限。
@@ -38,6 +34,10 @@
 1.1.0 新增可选的私人控制面：Android、iPhone 和电脑浏览器可共享同一机主的设备列表、电话任务、转写及受保护录音。将 Android 执行设备一次性加入账号，并在其设置中明确开启远程电话任务。网页与七个 `flashphone_*` MCP 工具操作同一组任务，也能取得最终结果；拨号请求的受理不会被当成对话完成。详见[配置与使用指南](../../tools/control-plane/README.md)及 [Codex / Grok Bot 技能](../../tools/flashphone-client/skill/SKILL.md)。
 
 Mac/iPhone 桥接仍为实验功能，目前开发机受 Apple 的 iCloud/FaceTime 账号要求阻碍。实际通话控制与运营商双向音频尚未验证，在这些检查通过前，桥接端不会声明可拨号。iPhone 上的网页控制台可独立作为控制端，不依赖该 iPhone 执行电话。见 [Mac 桥接状态与配置](../../tools/mac-bridge/README.md)。
+
+### 给其他 Agent 用
+
+支持远程 Streamable HTTP 的 Agent 可用单独的、绑定设备的凭据接入控制台的 HTTPS `/mcp`，不依赖「小逗」。Agent 提交草稿；机主在「设备与授权」核对号码、目标和限制并批准后才拨号。通话、转写和总结用同一个任务 ID 跟进；请求受理、运营商通话结束和目标达成是三件事。 [远程接入与授权说明](../../tools/control-plane/README.md)。
 
 ## 服务与数据
 

@@ -218,6 +218,32 @@ test('true carrier end is distinct from result; delayed DeepSeek summary preserv
   assert.deepEqual((await result(a.token, 'flashphone_task_status', { task_id: taskId })).task.result.call_summary, summary);
 });
 
+test('a synthetic IVR call returns the answered question and its transcript evidence to the initiating agent', async () => {
+  const args = draftArgs(d1.device_id, 'two-level-ivr');
+  args.task = { goal: 'Find Sunday opening hours', questions: ['What time do you open Sunday?'], context: '', constraints: 'Synthetic test only' };
+  const { task_id } = await result(a.token, 'flashphone_call_task', args);
+  await value(send('/api/agent-calls/' + task_id + '/approve', { body: {} }));
+  const command = (await phone.next()).command;
+  assert.equal(command.task_id, task_id);
+  assert.deepEqual(command.payload.task, args.task);
+  assert.equal((await phone.event(task_id, 1, 'dialing', null)).type, 'ack');
+  // Same two prompts as the Android bridge test; the socket is a fake phone, not a carrier.
+  const transcript = ['For store hours press 2.', 'For Sunday hours press 1.', 'We open Sunday at nine.']
+    .map((text, index) => ({ line_id: index + 1, role: 'callee', text }));
+  assert.equal((await phone.event(task_id, 2, 'ended', { outcome: 'needs_review', transcript, summary_status: 'pending' })).type, 'ack');
+  const call_summary = {
+    model: 'deepseek-flash', generated_at_ms: Date.now(), highlights: [], follow_ups: [], unknowns: [],
+    confirmed: [{ text: 'Opens Sunday at 9', evidence: [{ line_id: 3, quote: transcript[2].text }] }],
+  };
+  assert.equal((await phone.event(task_id, 3, 'summary_ready', { summary_status: 'ready', call_summary })).type, 'ack');
+  const finished = await result(a.token, 'flashphone_wait_task', { task_id, timeout_seconds: 0, wait_for_summary: true });
+  assert.equal(finished.timed_out, false);
+  assert.equal(finished.task.id, task_id);
+  assert.deepEqual(finished.task.result.transcript, transcript);
+  assert.deepEqual(finished.task.result.call_summary.confirmed, call_summary.confirmed);
+  assert.equal(await toolError(b.token, 'flashphone_task_status', { task_id }), 'task_not_found');
+});
+
 test('a terminal failure without carrier end can report summary unavailable', async () => {
   const { task } = await value(send('/api/tasks', { body: { ...draftArgs(d1.device_id, 'failure'), action: 'dial' } }), 201);
   assert.equal((await phone.next()).command.task_id, task.id);
