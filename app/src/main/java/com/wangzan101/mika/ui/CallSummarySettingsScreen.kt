@@ -45,6 +45,7 @@ internal fun CallSummarySettingsScreen(
     var openedId by rememberSaveable { mutableStateOf<String?>(null) }
     var editingId by remember { mutableStateOf<String?>(null) }
     var showForm by remember { mutableStateOf(false) }
+    var selectDeepSeekOnSave by remember { mutableStateOf(false) }
     // API keys never enter SavedStateHandle/rememberSaveable or messages.
     var form by remember { mutableStateOf(AddForm.of(ProviderPresets.all.first())) }
     var connectionJob by remember { mutableStateOf<Job?>(null) }
@@ -64,6 +65,7 @@ internal fun CallSummarySettingsScreen(
         form = AddForm.of(ProviderPresets.all.first())
         showForm = false
         editingId = null
+        selectDeepSeekOnSave = false
     }
     fun goBack() {
         when {
@@ -100,6 +102,7 @@ internal fun CallSummarySettingsScreen(
         if (busy) return
         val snapshot = form
         val edited = editing
+        val selectFlash = selectDeepSeekOnSave
         form = form.copy(test = ListState.Running)
         failure = false
         connectionJob = scope.launch {
@@ -126,12 +129,13 @@ internal fun CallSummarySettingsScreen(
                             snapshot.apiKey.takeIf { it.isNotBlank() }, models.orEmpty(),
                             sessionHeader = snapshot.sessionHeader, typed = typed, untested = !loadModels)
                         if (edited != null && models != null) store.rememberModels(provider.id, models)
-                        provider.id
+                        provider
                     }
                 }
                 connectionJob = null
                 closeForm()
-                openedId = saved
+                if (selectFlash && DeepSeekFlashSummary.isOfficial(saved)) select(saved.id, DeepSeekFlashSummary.MODEL)
+                else openedId = saved.id
             } catch (_: SummaryListUnavailable) {
                 form = form.copy(test = ListState.Failed(listError))
             } catch (_: TimeoutCancellationException) {
@@ -168,8 +172,16 @@ internal fun CallSummarySettingsScreen(
                 AddProviderForm(
                     ModelSetupUi(form = form, providers = supported, formOpen = true),
                     ModelSetupActions(
-                        selectPreset = { label -> editForm { AddForm.of(AddForm.presetFor(label)).copy(apiKey = it.apiKey) } },
-                        setKind = { kind -> editForm { it.copy(kind = kind, noList = false) } },
+                        selectPreset = { label ->
+                            if (label != "DeepSeek") selectDeepSeekOnSave = false
+                            editForm { current -> AddForm.of(AddForm.presetFor(label)).copy(
+                                apiKey = current.apiKey.takeIf { current.preset == label }.orEmpty(),
+                            ) }
+                        },
+                        setKind = { kind ->
+                            if (kind != ProviderConfig.Kind.OpenAiCompat) selectDeepSeekOnSave = false
+                            editForm { it.copy(kind = kind, noList = false) }
+                        },
                         setBaseUrl = { value -> editForm { it.copy(baseUrl = value, noList = false) } },
                         setApiKey = { value -> editForm { it.copy(apiKey = value) } },
                         setModel = { value -> editForm { it.copy(model = value) } },
@@ -224,7 +236,8 @@ internal fun CallSummarySettingsScreen(
                 GroupLabel(stringResource(R.string.call_summary_selected_model))
                 GroupCard {
                     val selectedProvider = supported.firstOrNull { it.id == selection.providerId }
-                    ListRow(MikaIcons.Doc, if (selection.providerId != null && selectedProvider == null) stringResource(R.string.call_summary_model_unavailable) else selection.model.takeIf { selectedProvider != null }.orEmpty().ifBlank { stringResource(R.string.call_summary_model_unselected) },
+                    val selectedModel = selection.model?.let { model -> selectedProvider?.let { DeepSeekFlashSummary.canonicalModel(it, model) } }
+                    ListRow(MikaIcons.Doc, if (selection.providerId != null && selectedProvider == null) stringResource(R.string.call_summary_model_unavailable) else selectedModel.orEmpty().ifBlank { stringResource(R.string.call_summary_model_unselected) },
                         subtitle = selectedProvider?.let { ModelsCopy.providerName(it) }, first = true,
                         onClick = { if (selectedProvider != null) openedId = selectedProvider.id else if (supported.isNotEmpty()) openedId = supported.first().id else showForm = true },
                         modifier = Modifier.testTag("call-summary-model-selection")) { RowChevron() }
@@ -234,6 +247,18 @@ internal fun CallSummarySettingsScreen(
                             scope.launch { failure = !withContext(Dispatchers.IO) { settings.setAutoGenerate(enabled) } }
                         }, Modifier.testTag("call-summary-auto"))
                     }
+                    ListRow(MikaIcons.Doc, stringResource(R.string.call_summary_deepseek_flash),
+                        subtitle = stringResource(R.string.call_summary_deepseek_flash_note), onClick = {
+                            val existing = supported.firstOrNull { it.id == selection.providerId && DeepSeekFlashSummary.isOfficial(it) && store.hasKey(it.id) }
+                                ?: supported.firstOrNull { DeepSeekFlashSummary.isOfficial(it) && store.hasKey(it.id) }
+                            if (existing != null) select(existing.id, DeepSeekFlashSummary.MODEL)
+                            else {
+                                form = AddForm.of(AddForm.presetFor("DeepSeek")).copy(model = DeepSeekFlashSummary.MODEL, manual = true)
+                                editingId = null
+                                selectDeepSeekOnSave = true
+                                showForm = true
+                            }
+                        }, modifier = Modifier.testTag("call-summary-deepseek-flash")) { RowChevron() }
                 }
                 GroupLabel(ModelsCopy.PROVIDERS)
                 if (providers.isNotEmpty()) GroupCard {

@@ -1,8 +1,8 @@
 <!-- translated-from: README.md @ deb26d8962f6 -->
 
 <div align="center">
-  <img src="../../app/src/main/res/drawable-nodpi/flash_phone_launcher.png" width="104" alt="Flash phone 图标" />
-  <h1>Flash phone</h1>
+  <img src="../../app/src/main/res/drawable-nodpi/flash_phone_launcher.png" width="104" alt="Flash 图标" />
+  <h1>Flash</h1>
   <p>用现有 SIM 接打运营商电话的 Android AI 助手。</p>
   <p>
     <a href="https://github.com/DzsGatsby/FlashPhone/releases/latest"><strong>下载 APK</strong></a> ·
@@ -21,6 +21,10 @@
 - **回看原话和任务。** 结束后核对通话文字与任务、回放本机双声道录音，标记处理结果，或将旧任务复制成新草稿。
 - **连续处理工作。** 首页、记录、外呼任务、接听规则与设置使用常驻导航。可搜索筛选记录、切换详情、复制或导出文字；未发送的任务加密保存在本机，重启后可恢复。复用记录只创建草稿，不会直接拨号。
 
+## 给其他 Agent 用
+
+支持远程 Streamable HTTP 的 Agent 可通过控制台的 `/mcp` 接入，不依赖「小逗」作为操作端。Agent 提交草稿；机主在「设备与授权」核对号码、目标和限制并批准后才拨号。通话、转写和总结用同一个任务 ID 跟进，电话结束不等于目标完成。[远程接入说明](../../tools/control-plane/README.md)。
+
 ## 安装与上手
 
 1. 使用 Android 12 或更新版本及可用 SIM。打开 [GitHub 最新版](https://github.com/DzsGatsby/FlashPhone/releases/latest)，下载 `FlashPhone-vX.Y.Z.apk`，按系统提示安装。若系统提示，为打开 APK 的应用允许安装权限。
@@ -37,7 +41,7 @@ Mac/iPhone 桥接仍为实验功能，目前开发机受 Apple 的 iCloud/FaceTi
 
 ## 服务与数据
 
-Flash phone 使用现有 SIM，保留原有拨号器。AI 处理电话期间，语音会发往配置的语音服务，同时默认自动保存本机双声道录音：左侧为采集的对方声音，右侧为设备电话音轨已接受的 AI 音频，人工接管时停录。录音与文字加密保存在本机，回放不上传。插话清空队列可能丢弃未播放数据，因此右声道不能证明远端实际听见。运营商通话和语音服务可能分别计费。
+Flash 使用现有 SIM，保留原有拨号器。AI 处理电话期间，语音会发往配置的语音服务，同时默认自动保存本机双声道录音：左侧为采集的对方声音，右侧为设备电话音轨已接受的 AI 音频，人工接管时停录。录音与文字加密保存在本机，回放不上传。插话清空队列可能丢弃未播放数据，因此右声道不能证明远端实际听见。运营商通话和语音服务可能分别计费。
 
 每份录音最多 600 秒，最多 50 份、总量 200 MiB，空间不足先移除最旧录音。完成无线配对和设备支持的授权后，会在已连接的受信任 Wi-Fi 上尝试恢复无线调试，并在开机、解锁或更新后恢复此前授权的后台接听；不绕过系统信任、强行停止或厂商限制，不获得 root。新增录音和恢复已做离线检查，真实手机录音及重启/升级恢复仍待实机验收。
 
@@ -45,4 +49,4 @@ Flash phone 使用现有 SIM，保留原有拨号器。AI 处理电话期间，�
 
 ## 项目与许可
 
-Flash phone 是基于 [wangzan101 和贡献者开发的 Mika](https://github.com/wangzan101/Mika) 构建的独立项目。见 [Apache-2.0](../../LICENSE)、[上游版权声明](../../NOTICE)和[第三方声明](../../licenses/THIRD_PARTY_NOTICES.md)。[参与贡献](../../.github/CONTRIBUTING.zh-CN.md)。
+Flash 是基于 [wangzan101 和贡献者开发的 Mika](https://github.com/wangzan101/Mika) 构建的独立项目。见 [Apache-2.0](../../LICENSE)、[上游版权声明](../../NOTICE)和[第三方声明](../../licenses/THIRD_PARTY_NOTICES.md)。[参与贡献](../../.github/CONTRIBUTING.zh-CN.md)。

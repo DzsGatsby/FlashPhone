@@ -14,6 +14,7 @@ import com.wangzan101.mika.core.model.StreamingChatModel
 import com.wangzan101.mika.settings.ProviderConfig
 import com.wangzan101.mika.settings.Provider
 import com.wangzan101.mika.settings.ProviderStore
+import com.wangzan101.mika.settings.DeepSeekFlashSummary
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -57,7 +58,8 @@ class CallSummaryModel internal constructor(
                     val model = providers.summaryModel(chosen.providerId, chosen.model, MAX_OUTPUT_TOKENS, 25)
                         ?: throw SummaryModelException(SummaryModelFailure.UNSUPPORTED)
                     val messages = listOf(Message(Role.User, listOf(Part.Text(input)), Author.Mika))
-                    val reply = if (model is StreamingChatModel) {
+                    val deepSeek = providers.provider(chosen.providerId)?.let { DeepSeekFlashSummary.matches(it, chosen.model) } == true
+                    val reply = if (model is StreamingChatModel && !deepSeek) {
                         model.completeStreaming(system, messages, emptyList()) {
                             if (it.length > MAX_OUTPUT_CHARS) throw SummaryModelException(SummaryModelFailure.OUTPUT_LIMIT)
                         }
@@ -96,7 +98,10 @@ class CallSummaryModel internal constructor(
             throw SummaryModelException(SummaryModelFailure.CONFIGURATION)
         }
         if (!supportedProvider(p)) throw SummaryModelException(SummaryModelFailure.UNSUPPORTED)
-        return selected
+        if (DeepSeekFlashSummary.matches(p, selected.model) && !providers.hasKey(p.id)) {
+            throw SummaryModelException(SummaryModelFailure.NOT_CONFIGURED)
+        }
+        return selected.copy(model = DeepSeekFlashSummary.canonicalModel(p, selected.model))
     }
 
     companion object {

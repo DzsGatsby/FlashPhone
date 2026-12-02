@@ -93,6 +93,40 @@ class CallDeviceStoreTest {
         } finally { directory.deleteRecursively() }
     }
 
+    @Test fun summarySupplementSurvivesRestartAndCanBeAcknowledgedWithoutChangingCarrierEnd() = runTest {
+        val directory = Files.createTempDirectory("device-late-summary").toFile()
+        try {
+            val file = File(directory, "ledger.enc")
+            val cipher = TestCipher()
+            var store = CallDeviceStore(file, cipher)
+            val command = command()
+            store.enroll(device)
+            store.claim(command, 1_000_001L)
+            val terminal = RemoteCallSnapshot("ended", "work", "call", carrierEnded = true, workFinished = true)
+            store.complete(command.task_id, terminal, remoteSummaryStatus("pending"))
+            store.ack(command.task_id, 1)
+            store = CallDeviceStore(file, cipher)
+            assertNotNull(store.read().tasks.single().summaryDeadlineMs)
+            store.completeSummary(command.task_id, remoteSummaryStatus("unavailable"))
+            store.completeSummary(command.task_id, remoteSummaryStatus("failed"))
+            store = CallDeviceStore(file, cipher)
+            val task = store.read().tasks.single()
+            assertTrue(task.terminal)
+            assertTrue(task.carrierEnded)
+            assertEquals("ended", task.phase)
+            assertNull(task.summaryDeadlineMs)
+            val event = store.read().pending.single()
+            assertEquals("summary_ready", event.phase)
+            assertEquals(2L, event.sequence)
+            assertEquals("work", event.work_id)
+            assertEquals("call", event.call_id)
+            assertFalse(event.carrier_ended)
+            assertEquals("unavailable", event.result?.get("summary_status")?.jsonPrimitive?.content)
+            store.ack(command.task_id, event.sequence)
+            assertTrue(store.read().pending.isEmpty())
+        } finally { directory.deleteRecursively() }
+    }
+
     @Test fun disablingSurvivesKeystoreWriteFailureAndCannotReenableOnProcessRestart() = runTest {
         val directory = Files.createTempDirectory("device-disable-test").toFile()
         try {

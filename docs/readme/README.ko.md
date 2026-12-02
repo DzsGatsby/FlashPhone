@@ -1,8 +1,8 @@
 <!-- translated-from: README.md @ deb26d8962f6 -->
 
 <div align="center">
-  <img src="../../app/src/main/res/drawable-nodpi/flash_phone_launcher.png" width="104" alt="Flash phone 아이콘" />
-  <h1>Flash phone</h1>
+  <img src="../../app/src/main/res/drawable-nodpi/flash_phone_launcher.png" width="104" alt="Flash 아이콘" />
+  <h1>Flash</h1>
   <p>기존 SIM으로 전화를 받고 거는 Android AI 도우미입니다.</p>
   <p>
     <a href="https://github.com/DzsGatsby/FlashPhone/releases/latest"><strong>APK 다운로드</strong></a> ·

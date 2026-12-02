@@ -1,8 +1,8 @@
 <!-- translated-from: README.md @ deb26d8962f6 -->
 
 <div align="center">
-  <img src="../../app/src/main/res/drawable-nodpi/flash_phone_launcher.png" width="104" alt="Flash phone 圖示" />
-  <h1>Flash phone</h1>
+  <img src="../../app/src/main/res/drawable-nodpi/flash_phone_launcher.png" width="104" alt="Flash 圖示" />
+  <h1>Flash</h1>
   <p>使用現有 SIM 接打電信電話的 Android AI 助理。</p>
   <p>
     <a href="https://github.com/DzsGatsby/FlashPhone/releases/latest"><strong>下載 APK</strong></a> ·
@@ -37,7 +37,7 @@ Mac/iPhone 橋接仍屬實驗功能，目前開發機受 Apple 的 iCloud/FaceTi
 
 ## 服務與資料
 
-Flash phone 使用現有 SIM，保留原本的撥號程式。AI 處理通話期間，音訊會傳給設定的語音服務，並預設自動保存本機雙聲道錄音：左側為擷取的對方聲音，右側為裝置電話音軌已接受的 AI 音訊；人工接手時停止錄製。錄音與文字加密存於裝置，播放不會上傳。插話清空佇列可能丟棄未播放資料，右聲道不能證明遠端已聽見。電信通話與語音服務可能各自收費。
+Flash 使用現有 SIM，保留原本的撥號程式。AI 處理通話期間，音訊會傳給設定的語音服務，並預設自動保存本機雙聲道錄音：左側為擷取的對方聲音，右側為裝置電話音軌已接受的 AI 音訊；人工接手時停止錄製。錄音與文字加密存於裝置，播放不會上傳。插話清空佇列可能丟棄未播放資料，右聲道不能證明遠端已聽見。電信通話與語音服務可能各自收費。
 
 每份錄音最多 600 秒，最多 50 份、合計 200 MiB，需要空間時先移除最舊錄音。無線配對及裝置允許的授權完成後，會在已連線且受信任的 Wi-Fi 嘗試恢復無線偵錯，並在開機、解鎖或更新後恢復先前授權的背景接聽；不繞過系統信任、強制停止或廠商限制，不取得 root。新增錄音與恢復已做離線檢查，真實手機錄音及重新開機／更新後恢復仍待實機驗證。
 
@@ -45,4 +45,4 @@ Flash phone 使用現有 SIM，保留原本的撥號程式。AI 處理通話期�
 
 ## 專案與授權
 
-Flash phone 是以 [wangzan101 和貢獻者開發的 Mika](https://github.com/wangzan101/Mika) 為基礎的獨立專案。見 [Apache-2.0](../../LICENSE)、[上游版權聲明](../../NOTICE)及[第三方聲明](../../licenses/THIRD_PARTY_NOTICES.md)。[參與貢獻（簡體中文）](../../.github/CONTRIBUTING.zh-CN.md)。
+Flash 是以 [wangzan101 和貢獻者開發的 Mika](https://github.com/wangzan101/Mika) 為基礎的獨立專案。見 [Apache-2.0](../../LICENSE)、[上游版權聲明](../../NOTICE)及[第三方聲明](../../licenses/THIRD_PARTY_NOTICES.md)。[參與貢獻（簡體中文）](../../.github/CONTRIBUTING.zh-CN.md)。

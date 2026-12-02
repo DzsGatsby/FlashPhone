@@ -51,4 +51,6 @@
 
     <string name="call_summary_model_unavailable">El modelo seleccionado no está disponible. Elige otro.</string>
     <string name="call_summary_provider_unsupported">Este inicio de sesión por suscripción no admite resúmenes de llamadas. Añade un proveedor con clave API.</string>
+    <string name="call_summary_deepseek_flash">Usar DeepSeek Flash</string>
+    <string name="call_summary_deepseek_flash_note">Envía fragmentos de la transcripción guardada a DeepSeek para resumirlos. No cambia la voz de la llamada en directo.</string>
 </resources>

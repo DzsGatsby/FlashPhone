@@ -89,7 +89,7 @@ internal fun FlashSettingsOverview(
         voiceSummary, "call-open-voice-clone", canConfigure, onClick = onVoiceClone)
     Spacer(Modifier.height(20.dp))
     FlashSettingsRow(MikaIcons.Info, stringResource(R.string.flash_workspace_about_updates),
-        if (updateAvailable) stringResource(R.string.flash_workspace_an_update_is_available) else "Flash phone",
+        if (updateAvailable) stringResource(R.string.flash_workspace_an_update_is_available) else "Flash",
         "call-open-about", true, onClick = onAbout)
 }
 

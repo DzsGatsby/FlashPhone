@@ -4,7 +4,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, "flash/agent-mcp-deepseek"]
   workflow_dispatch:
 
 permissions:
@@ -139,3 +139,26 @@ jobs:
             core/build/reports/tests/relayTest
           retention-days: 7
           if-no-files-found: ignore
+
+  flash-control-plane:
+    name: Flash (MCP and dashboard)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: tools/control-plane/package-lock.json
+      - name: Synthetic Worker, MCP and device tests
+        working-directory: tools/control-plane
+        env:
+          TEST_COMPATIBILITY_DATE: "2026-07-30"
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
+          git diff --exit-code -- worker.js
+          npm test
+      - name: Local MCP client tests
+        run: python3 -m unittest discover -s tools/flashphone-client -v

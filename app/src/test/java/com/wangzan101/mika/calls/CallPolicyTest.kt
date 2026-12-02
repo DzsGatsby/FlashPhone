@@ -110,13 +110,16 @@ class CallPolicyTest {
     @Test fun flashPhoneGreetingMigratesOnlyTheExactOldDefault() {
         val oldDefault = "您好，我是 Mika 的 AI 电话助手。请问有什么需要我转告？"
         val customWithOldName = "您好，我是 Mika 的 AI 电话助手。请留下可回拨的时间。"
-        val currentDefault = "您好，我是 Flash phone AI 电话助手。请问有什么需要我转告？"
+        val currentDefault = "您好，我是 Flash AI 电话助手。请问有什么需要我转告？"
         assertEquals(currentDefault, CallConfig().greeting)
         assertEquals(currentDefault, CallPolicy.migrateDefaultGreeting(oldDefault))
+        assertEquals(currentDefault, CallPolicy.migrateDefaultGreeting("您好，我是 Flash phone AI 电话助手。请问有什么需要我转告？"))
+        val customFlashPhone = "您好，我是 Flash phone AI 电话助手。请留下可回拨的时间。"
+        assertEquals(customFlashPhone, CallPolicy.migrateDefaultGreeting(customFlashPhone))
         assertEquals(currentDefault, CallPolicy.spokenGreeting(oldDefault, hasTask = false))
         assertEquals(customWithOldName, CallPolicy.migrateDefaultGreeting(customWithOldName))
         assertEquals(customWithOldName, CallPolicy.spokenGreeting(customWithOldName, hasTask = false))
-        assertEquals("您好，我是 Flash phone AI 电话助手。请问现在方便通话吗？",
+        assertEquals("您好，我是 Flash AI 电话助手。请问现在方便通话吗？",
             CallPolicy.spokenGreeting(currentDefault, hasTask = true))
     }
 
@@ -133,7 +136,7 @@ class CallPolicyTest {
             val prompt = CallPolicy.prompt("你好", direction)
             assertTrue(prompt.contains("你好"))
             assertFalse(prompt.contains("通话开始时明确说明自己是 AI"))
-            assertFalse(prompt.contains("Flash phone"))
+            assertFalse(prompt.contains("Flash AI"))
             assertTrue(prompt.contains("只有对方直接问接话者的身份"))
             assertTrue(prompt.contains("‘喂，能听到吗’，只答‘能听到，您说’"))
             assertFalse(prompt.contains("你是 AI 电话助手"))

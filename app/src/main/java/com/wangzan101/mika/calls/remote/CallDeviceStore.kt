@@ -20,7 +20,7 @@ internal data class CommandReceipt(val commandId: String, val taskId: String, va
 internal data class DeviceTask(val id: String, val sequence: Long = 0, val phase: String = "accepted",
     val workId: String? = null, val callId: String? = null, val carrierEnded: Boolean = false,
     val terminal: Boolean = false, val recordingUploaded: Boolean = false,
-    val uploadAttempts: Int = 0, val uploadHash: String? = null)
+    val uploadAttempts: Int = 0, val uploadHash: String? = null, val summaryDeadlineMs: Long? = null)
 @Serializable
 internal data class DeviceLedger(val identity: DeviceIdentity? = null, val enabled: Boolean = false,
     val receipts: List<CommandReceipt> = emptyList(), val tasks: List<DeviceTask> = emptyList(),
@@ -93,7 +93,7 @@ internal class CallDeviceStore(private val file: File, private val cipher: KeyCi
             val retained = if (ledger.tasks.size >= 200) {
                 // A result remains deliverable and ACK-able until the server confirms receipt.
                 val evict = ledger.tasks.indexOfFirst { task ->
-                    task.terminal && ledger.pending.none { it.task_id == task.id }
+                    task.terminal && task.summaryDeadlineMs == null && ledger.pending.none { it.task_id == task.id }
                 }
                 check(evict >= 0) { "远程结果待确认队列已满" }
                 ledger.tasks.filterIndexed { index, _ -> index != evict }
@@ -118,6 +118,15 @@ internal class CallDeviceStore(private val file: File, private val cipher: KeyCi
         Unit
     }
 
+    /** This supplement is enqueued once and survives reconnect with the existing persisted ACK protocol. */
+    suspend fun completeSummary(taskId: String, result: JsonObject): Unit = io { ledger ->
+        val task = ledger.tasks.firstOrNull { it.id == taskId } ?: return@io
+        if (!task.terminal || task.phase != "ended" || task.summaryDeadlineMs == null) return@io
+        require(result["summary_status"]?.jsonPrimitive?.content in setOf("ready", "failed", "unavailable"))
+        appendEvent(ledger, taskId, REMOTE_SUMMARY_PHASE, false, false, task.workId, task.callId, result)
+        Unit
+    }
+
     private fun appendEvent(ledger: DeviceLedger, taskId: String, phase: String, carrierEnded: Boolean,
         aiActive: Boolean, workId: String?, callId: String?, result: JsonObject?): DeviceEvent {
         val task = ledger.tasks.single { it.id == taskId }
@@ -125,12 +134,20 @@ internal class CallDeviceStore(private val file: File, private val cipher: KeyCi
         val event = DeviceEvent(task_id = taskId, sequence = task.sequence + 1, phase = phase,
             carrier_ended = phase == "ended" && (carrierEnded || task.carrierEnded), ai_active = aiActive, work_id = workId ?: task.workId,
             call_id = callId ?: task.callId, result = result)
-        val updated = task.copy(sequence = event.sequence, phase = if (phase == "recording_ready") task.phase else phase,
+        val supplement = phase == "recording_ready" || phase == REMOTE_SUMMARY_PHASE
+        val summaryDeadline = when {
+            phase == REMOTE_SUMMARY_PHASE -> null
+            phase == "ended" && result?.get("summary_status")?.jsonPrimitive?.content == "pending" ->
+                System.currentTimeMillis() + REMOTE_SUMMARY_WINDOW_MS
+            else -> task.summaryDeadlineMs
+        }
+        val updated = task.copy(sequence = event.sequence, phase = if (supplement) task.phase else phase,
             workId = event.work_id, callId = event.call_id, carrierEnded = carrierEnded || task.carrierEnded,
-            terminal = terminal || task.terminal, recordingUploaded = phase == "recording_ready" || task.recordingUploaded)
+            terminal = terminal || task.terminal, recordingUploaded = phase == "recording_ready" || task.recordingUploaded,
+            summaryDeadlineMs = summaryDeadline)
         // Keep terminal/result events until server ACK. Coalesce redundant unacknowledged progress only.
         var pending = ledger.pending
-        if (!terminal && phase != "recording_ready") pending = pending.filterNot { it.task_id == taskId && it.phase == phase }
+        if (!terminal && !supplement) pending = pending.filterNot { it.task_id == taskId && it.phase == phase }
         check(pending.size < 256) { "远程结果待发送队列已满" }
         commit(ledger.copy(tasks = ledger.tasks.map { if (it.id == taskId) updated else it }, pending = pending + event))
         return event

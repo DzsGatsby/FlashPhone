@@ -33,6 +33,8 @@
     <string name="call_summary_settings_lead">Choose a text model from a provider below. Call summaries have their own model selection.</string>
     <string name="call_summary_selected_model">Summary model</string>
     <string name="call_summary_model_unselected">No model selected</string>
+    <string name="call_summary_deepseek_flash">Use DeepSeek Flash</string>
+    <string name="call_summary_deepseek_flash_note">Send saved transcript excerpts to DeepSeek for summaries. Does not change the live call voice.</string>
     <string name="call_summary_auto_title">Summarize new calls automatically</string>
     <string name="call_summary_auto_note">After a new call ends, summarize its saved transcript when idle. Existing calls are not processed automatically.</string>
     <string name="call_summary_provider_model_count">%1$d models</string>

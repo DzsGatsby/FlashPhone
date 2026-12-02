@@ -51,4 +51,6 @@
 
     <string name="call_summary_model_unavailable">النموذج المحدد غير متاح. اختر نموذجًا آخر.</string>
     <string name="call_summary_provider_unsupported">تسجيل الدخول بهذا الاشتراك غير متاح لملخصات المكالمات. أضف مزودًا بمفتاح API.</string>
+    <string name="call_summary_deepseek_flash">استخدام DeepSeek Flash</string>
+    <string name="call_summary_deepseek_flash_note">يرسل أجزاء النص المحفوظة إلى DeepSeek لتلخيصها، دون تغيير صوت المكالمة المباشر.</string>
 </resources>

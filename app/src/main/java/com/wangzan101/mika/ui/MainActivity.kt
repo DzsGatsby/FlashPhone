@@ -41,7 +41,7 @@ import com.wangzan101.mika.ui.theme.systemBarsFor
 import com.wangzan101.mika.ui.theme.FlashPhoneTheme
 import kotlinx.coroutines.launch
 
-/** The public Flash phone entry point exposes only the call workspace, pairing and updates. */
+/** The public Flash entry point exposes only the call workspace, pairing and updates. */
 class MainActivity : ComponentActivity() {
     private val app get() = application as MikaApp
     private lateinit var monitor: SystemStatusMonitor
@@ -112,7 +112,7 @@ class MainActivity : ComponentActivity() {
                                 onBack = back,
                                 diagnostics = {
                                     val calls = app.calls.state.value
-                                    "Flash phone ${BuildConfig.VERSION_NAME} (${BuildConfig.GIT_HASH})\nAndroid ${Build.VERSION.RELEASE}\nTelecom: ${calls.prepared}; helper: ${calls.shellConnected}; audio: ${calls.audioReady}; notifications: ${calls.notificationsAvailable}"
+                                    "Flash ${BuildConfig.VERSION_NAME} (${BuildConfig.GIT_HASH})\nAndroid ${Build.VERSION.RELEASE}\nTelecom: ${calls.prepared}; helper: ${calls.shellConnected}; audio: ${calls.audioReady}; notifications: ${calls.notificationsAvailable}"
                                 },
                             )
                             Route.License -> LicensesScreen(onBack = back)

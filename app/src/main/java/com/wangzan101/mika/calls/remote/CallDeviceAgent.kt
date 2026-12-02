@@ -54,6 +54,7 @@ class CallDeviceAgent(private val app: MikaApp) {
     private val handles = mutableMapOf<String, RemoteCallHandle>()
     private val pendingResults = mutableMapOf<String, PendingDeviceCallResult>()
     private val resultJobs = mutableMapOf<String, Job>()
+    private val summaryJobs = mutableMapOf<String, Job>()
 
     init {
         scope.launch { app.foreground.visible.collect { if (it) restoreAuthorizedConnection() } }
@@ -113,6 +114,7 @@ class CallDeviceAgent(private val app: MikaApp) {
                 mutable.value = mutable.value.copy(enabled = false, connected = false, detail = "远程电话任务已关闭")
                 sessionGeneration++
                 uploadJob?.cancel(); uploadJob = null
+                cancelSummaryDelivery()
                 http.dispatcher.cancelAll()
                 connection?.cancel(); connection = null
                 socket?.close(1000, "disabled"); socket = null
@@ -176,6 +178,7 @@ class CallDeviceAgent(private val app: MikaApp) {
         if (service !== owner) return
         service = null; sessionGeneration++
         uploadJob?.cancel(); uploadJob = null
+        cancelSummaryDelivery()
         connection?.cancel(); connection = null
         socket?.cancel(); socket = null
         mutable.value = mutable.value.copy(foreground = false, connected = false,
@@ -265,6 +268,7 @@ class CallDeviceAgent(private val app: MikaApp) {
             pendingResults.keys.toList().forEach { taskId ->
                 handles[taskId]?.let { scheduleResultDelivery(it, enrolled) }
             }
+            launch { schedulePersistedSummaries(enrolled) }
             scheduleUpload(enrolled)
             for (message in incoming) when (message) {
                 Incoming.Revoked -> { revoke(); break }
@@ -360,19 +364,7 @@ class CallDeviceAgent(private val app: MikaApp) {
                 },
                 onCompleted = { snapshot ->
                     val record = awaitDeviceCallRecord(snapshot.workId, app.calls.history)
-                    val transcript = buildJsonArray {
-                        var budget = 40_000
-                        record?.transcript?.forEach { line ->
-                            val text = line.text.take(minOf(8_000, budget.coerceAtLeast(0) / 4))
-                            if (text.isNotEmpty()) { add(buildJsonObject { put("role", line.role); put("text", text) }); budget -= text.toByteArray().size }
-                        }
-                    }
-                    val result = buildJsonObject {
-                        put("reason", snapshot.reason ?: record?.result ?: "任务已结束")
-                        put("outcome", "needs_review")
-                        put("summary", if (snapshot.carrierEnded) "Android 已确认电话结束；任务办理结果请核对转写" else "AI 任务已结束，运营商通话结束未确认")
-                        put("transcript", transcript)
-                    }
+                    val result = completedDeviceCallResult(snapshot, record, app.calls.remoteAutoSummaryEnabled())
                     pendingResults[handle.taskId] = PendingDeviceCallResult(snapshot, result)
                     scheduleResultDelivery(handle, enrolled)
                 },
@@ -395,6 +387,7 @@ class CallDeviceAgent(private val app: MikaApp) {
                         pendingResults.remove(handle.taskId)
                     }
                     socket?.let { sendHello(it); sendPending(it) }
+                    schedulePersistedSummaries(enrolled)
                     scheduleUpload(enrolled)
                 } else {
                     mutable.value = mutable.value.copy(detail = "电话结果保存失败，已保留且不会重拨；请恢复本机存储后重新开启远程任务")
@@ -408,6 +401,40 @@ class CallDeviceAgent(private val app: MikaApp) {
         }
         resultJobs[handle.taskId] = job
         job.start()
+    }
+
+    private fun cancelSummaryDelivery() {
+        summaryJobs.values.toList().forEach { it.cancel() }
+        summaryJobs.clear()
+    }
+
+    private suspend fun schedulePersistedSummaries(enrolled: DeviceIdentity) {
+        if (!authorized(enrolled)) return
+        val pending = store.read().tasks
+        if (!authorized(enrolled)) return
+        pending.forEach { task ->
+            val workId = task.workId ?: return@forEach
+            val deadline = task.summaryDeadlineMs ?: return@forEach
+            if (summaryJobs[task.id]?.isActive == true) return@forEach
+            val job = scope.launch(start = CoroutineStart.LAZY) {
+                try {
+                    val result = awaitRemoteCallSummary(workId, app.calls.history, app.calls.summaryStates,
+                        app.calls.remoteSummarySettings,
+                        (deadline - System.currentTimeMillis()).coerceIn(1, REMOTE_SUMMARY_WINDOW_MS))
+                    if (authorized(enrolled)) {
+                        val allowed = app.calls.remoteAutoSummaryEnabled()
+                        store.completeSummary(task.id, if (allowed) result else remoteSummaryStatus("unavailable"))
+                        if (authorized(enrolled)) socket?.let { sendPending(it) }
+                    }
+                } catch (e: CancellationException) { throw e }
+                catch (_: Exception) { /* The ledger still holds the pending summary; retry on a later handshake. */ }
+                finally {
+                    if (summaryJobs[task.id] === currentCoroutineContext()[Job]) summaryJobs.remove(task.id)
+                }
+            }
+            summaryJobs[task.id] = job
+            job.start()
+        }
     }
 
     private fun scheduleUpload(enrolled: DeviceIdentity) {

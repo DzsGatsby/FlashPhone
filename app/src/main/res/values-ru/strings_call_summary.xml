@@ -51,4 +51,6 @@
 
     <string name="call_summary_model_unavailable">Выбранная модель недоступна. Выберите другую.</string>
     <string name="call_summary_provider_unsupported">Этот вход по подписке не поддерживает сводки звонков. Добавьте поставщика с API-ключом.</string>
+    <string name="call_summary_deepseek_flash">Использовать DeepSeek Flash</string>
+    <string name="call_summary_deepseek_flash_note">Отправляет сохранённые фрагменты расшифровки в DeepSeek для создания сводки. Голос во время звонка не меняется.</string>
 </resources>

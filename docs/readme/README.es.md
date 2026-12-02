@@ -1,8 +1,8 @@
 <!-- translated-from: README.md @ deb26d8962f6 -->
 
 <div align="center">
-  <img src="../../app/src/main/res/drawable-nodpi/flash_phone_launcher.png" width="104" alt="Icono de Flash phone" />
-  <h1>Flash phone</h1>
+  <img src="../../app/src/main/res/drawable-nodpi/flash_phone_launcher.png" width="104" alt="Icono de Flash" />
+  <h1>Flash</h1>
   <p>Un asistente de IA para hacer y recibir llamadas con tu SIM en Android.</p>
   <p>
     <a href="https://github.com/DzsGatsby/FlashPhone/releases/latest"><strong>Descargar el APK</strong></a> ·
@@ -37,7 +37,7 @@ El puente Mac/iPhone es experimental y actualmente está bloqueado en el equipo 
 
 ## Servicio y datos
 
-Flash phone utiliza tu SIM y mantiene disponible la aplicación de teléfono habitual. Durante la fase gestionada por la IA, el audio se envía al servicio de voz configurado y se graba automáticamente en el dispositivo en dos canales: la captura del interlocutor a la izquierda y el audio de IA aceptado por la pista telefónica del dispositivo a la derecha. La grabación se detiene al tomar el control. Las grabaciones y transcripciones se guardan cifradas, y reproducirlas no las sube a ningún servicio. Una interrupción puede descartar audio aún en cola; el canal derecho no demuestra que el interlocutor lo haya oído. El operador y el servicio de voz pueden cobrar por separado.
+Flash utiliza tu SIM y mantiene disponible la aplicación de teléfono habitual. Durante la fase gestionada por la IA, el audio se envía al servicio de voz configurado y se graba automáticamente en el dispositivo en dos canales: la captura del interlocutor a la izquierda y el audio de IA aceptado por la pista telefónica del dispositivo a la derecha. La grabación se detiene al tomar el control. Las grabaciones y transcripciones se guardan cifradas, y reproducirlas no las sube a ningún servicio. Una interrupción puede descartar audio aún en cola; el canal derecho no demuestra que el interlocutor lo haya oído. El operador y el servicio de voz pueden cobrar por separado.
 
 Cada grabación está limitada a 600 segundos, con un máximo de 50 archivos y 200 MiB; los más antiguos se eliminan cuando hace falta espacio. Tras emparejar y obtener los permisos admitidos por el dispositivo, la aplicación intenta recuperar la depuración inalámbrica en una Wi-Fi conectada y de confianza, y restablecer la espera de llamadas entrantes previamente autorizada después de arrancar, desbloquear o actualizar. No elude la confianza del sistema, la detención forzada ni las restricciones del fabricante, y no obtiene root. Las nuevas funciones tienen comprobaciones sin conexión; la grabación de llamadas reales y la recuperación tras reiniciar o actualizar siguen pendientes de validación en el teléfono.
 
@@ -45,4 +45,4 @@ Cuando se activan expresamente las tareas telefónicas remotas, la transcripció
 
 ## Proyecto y licencia
 
-Flash phone es un proyecto independiente basado en [Mika, de wangzan101 y sus colaboradores](https://github.com/wangzan101/Mika). Consulta la [licencia Apache-2.0](../../LICENSE), el [aviso de derechos de autor de Mika](../../NOTICE), los [avisos de terceros](../../licenses/THIRD_PARTY_NOTICES.md) y la [guía para colaborar (inglés)](../../.github/CONTRIBUTING.md).
+Flash es un proyecto independiente basado en [Mika, de wangzan101 y sus colaboradores](https://github.com/wangzan101/Mika). Consulta la [licencia Apache-2.0](../../LICENSE), el [aviso de derechos de autor de Mika](../../NOTICE), los [avisos de terceros](../../licenses/THIRD_PARTY_NOTICES.md) y la [guía para colaborar (inglés)](../../.github/CONTRIBUTING.md).

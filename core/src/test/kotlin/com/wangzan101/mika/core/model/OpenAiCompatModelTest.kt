@@ -52,6 +52,25 @@ class OpenAiCompatModelTest {
         assertEquals("512", body()["max_tokens"].toString())
     }
 
+    @Test fun deepSeekStructuredSummarySendsOneBoundedNonThinkingRequestWithoutTools() = runTest {
+        server.enqueue(ok("""{"choices":[{"finish_reason":"stop","message":{"content":"{}"}}]}"""))
+        val model = OpenAiCompatModel(server.url("/").toString(), "synthetic", "deepseek-flash", caps(), OkHttpClient(),
+            reasoningEffort = "none", maxOutputTokens = 1_536, allowCompatibilityRetry = false, jsonObjectResponse = true)
+        val response = model.complete("Return a JSON object.", user, emptyList())
+        assertEquals(StopReason.EndTurn, response.stopReason)
+        assertEquals(1, server.requestCount)
+        val request = server.takeRequest()
+        val payload = Json.parseToJsonElement(request.body.readUtf8()).jsonObject
+        assertEquals("/chat/completions", request.path)
+        assertEquals("Bearer synthetic", request.getHeader("Authorization"))
+        assertEquals("deepseek-flash", payload["model"]?.jsonPrimitive?.content)
+        assertEquals("none", payload["reasoning_effort"]?.jsonPrimitive?.content)
+        assertEquals("json_object", payload["response_format"]?.jsonObject?.get("type")?.jsonPrimitive?.content)
+        assertEquals("1536", payload["max_tokens"]?.jsonPrimitive?.content)
+        assertEquals("false", payload["stream"]?.jsonPrimitive?.content)
+        assertNull(payload["tools"])
+    }
+
     @Test fun parsesToolCalls() = runTest {
         server.enqueue(ok("""{"choices":[{"finish_reason":"tool_calls","message":{"content":null,"tool_calls":[{"id":"c1","type":"function","function":{"name":"phone_tap","arguments":"{\"ref\":\"a1\"}"}}]}}],"usage":{"prompt_tokens":10,"completion_tokens":3,"prompt_tokens_details":{"cached_tokens":4}}}"""))
         val r = model().complete("sys", user, listOf(ToolSpec("phone_tap", "d", """{"type":"object"}""")))

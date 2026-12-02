@@ -61,7 +61,7 @@ internal object CodexWire {
     fun initialize() = buildJsonObject {
         put("clientInfo", buildJsonObject {
             put("name", "mika_calls")
-            put("title", "Flash phone")
+            put("title", "Flash")
             put("version", "1")
         })
     }

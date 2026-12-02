@@ -48,7 +48,7 @@
     <string name="about_current">Actual %1$s</string>
     <string name="about_released_on">" · publicada %1$s"</string>
     <string name="about_released_under">Publicado bajo %1$s</string>
-    <string name="issue_body">- Dispositivo: %1$s\n- Versión de Android: %2$s (SDK %3$d)\n- Versión de Flash phone: %4$s (compilación %5$s)\n\n### Qué salió mal\n\n\n### Pasos que seguiste\n\n\n### Qué esperabas\n\n\n### Diagnóstico\n(Opcional) En Flash phone, abre Acerca de › Enviar comentarios › Copiar diagnóstico y pégalo aquí\n\n</string>
+    <string name="issue_body">- Dispositivo: %1$s\n- Versión de Android: %2$s (SDK %3$d)\n- Versión de Flash: %4$s (compilación %5$s)\n\n### Qué salió mal\n\n\n### Pasos que seguiste\n\n\n### Qué esperabas\n\n\n### Diagnóstico\n(Opcional) En Flash, abre Acerca de › Enviar comentarios › Copiar diagnóstico y pégalo aquí\n\n</string>
     <string name="licenses_third_party">Componentes de terceros · %1$d</string>
     <string name="licenses_footer">Los textos completos de las licencias y los avisos de derechos de autor están en LICENSE y en la carpeta licenses/ (incluido THIRD_PARTY_NOTICES.md) del repositorio de código fuente.</string>
     <string name="diagnostics_copy">Copiar diagnóstico</string>

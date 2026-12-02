@@ -51,4 +51,6 @@
 
     <string name="call_summary_model_unavailable">選択中のモデルは利用できません。別のモデルを選択してください。</string>
     <string name="call_summary_provider_unsupported">このサブスクリプションログインは通話要約に対応していません。API キーのプロバイダーを追加してください。</string>
+    <string name="call_summary_deepseek_flash">DeepSeek Flash を使う</string>
+    <string name="call_summary_deepseek_flash_note">保存された文字起こしの一部を DeepSeek に送り、要約します。通話中の音声は変わりません。</string>
 </resources>

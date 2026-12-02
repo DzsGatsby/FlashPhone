@@ -23,6 +23,7 @@ class CallSummaryModelTest {
     private var built = 0
     private var chosen = ""
     private var setup: ClientSetup? = null
+    private var configuredBase: String? = null
     private var requestedTools: List<ToolSpec>? = null
     private var requestedMessages: List<Message>? = null
     private var complete: suspend () -> ModelReply = { ModelReply(listOf(Part.Text("{}")), StopReason.EndTurn, null) }
@@ -31,6 +32,7 @@ class CallSummaryModelTest {
         built++
         chosen = cfg.providerId + "/" + cfg.model
         setup = options
+        configuredBase = cfg.baseUrl
         object : ChatModel {
             override val capabilities = caps
             override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
@@ -89,6 +91,38 @@ class CallSummaryModelTest {
         val model = CallSummaryModel(providers) { null }
         assertTrue(model.available())
         assertEquals("local", model.summarize("s", "input").model)
+    }
+
+    @Test fun officialDeepSeekFlashUsesCurrentModelIdNonThinkingAndJsonMode() = runBlocking {
+        val providers = store()
+        val p = providers.connect("DeepSeek", ProviderConfig.Kind.OpenAiCompat, "https://api.deepseek.com/v1",
+            "synthetic-test-key", emptyList(), untested = true)
+        val settings = CallSummarySettingsStore(tmp.newFolder("summary-flash"))
+        assertTrue(settings.select(p.id, "deepseek-v4-flash"))
+        val model = CallSummaryModel(providers, settings) { null }
+        val reply = model.summarize("Return a JSON object.", "synthetic excerpt")
+        assertEquals("deepseek-flash", reply.model)
+        assertEquals(p.id + "/deepseek-flash", chosen)
+        assertEquals("https://api.deepseek.com", configuredBase)
+        assertEquals("none", setup?.reasoningEffort)
+        assertTrue(setup?.jsonObjectResponse == true)
+        assertTrue(setup?.singleRequest == true)
+        assertTrue(requestedTools!!.isEmpty())
+        assertNull(providers.configFor(ModelRole.Main))
+        assertNull(providers.configFor(ModelRole.Light))
+    }
+
+    @Test fun namedDeepSeekOnAnotherHostKeepsItsOwnModelAndCompatibilitySettings() = runBlocking {
+        val providers = store()
+        val p = providers.connect("Not the official API", ProviderConfig.Kind.OpenAiCompat, "https://proxy.example/v1",
+            "synthetic-test-key", emptyList(), untested = true)
+        val settings = CallSummarySettingsStore(tmp.newFolder("summary-proxy"))
+        assertTrue(settings.select(p.id, "deepseek-v4-flash"))
+        assertEquals("deepseek-v4-flash", CallSummaryModel(providers, settings) { null }
+            .summarize("Return a JSON object.", "synthetic excerpt").model)
+        assertEquals("https://proxy.example/v1", configuredBase)
+        assertNull(setup?.reasoningEffort)
+        assertFalse(setup?.jsonObjectResponse == true)
     }
 
     @Test fun damagedOrMissingSelectedProviderDoesNotLeakToDifferentLightProvider() = runBlocking {

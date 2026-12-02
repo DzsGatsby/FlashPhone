@@ -51,4 +51,6 @@
 
     <string name="call_summary_model_unavailable">Model terpilih tidak tersedia. Pilih model lain.</string>
     <string name="call_summary_provider_unsupported">Login langganan ini tidak tersedia untuk ringkasan panggilan. Tambahkan penyedia dengan kunci API.</string>
+    <string name="call_summary_deepseek_flash">Gunakan DeepSeek Flash</string>
+    <string name="call_summary_deepseek_flash_note">Mengirim cuplikan transkrip tersimpan ke DeepSeek untuk diringkas. Tidak mengubah suara panggilan langsung.</string>
 </resources>

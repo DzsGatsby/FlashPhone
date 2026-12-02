@@ -33,6 +33,8 @@
     <string name="call_summary_settings_lead">从下方服务商选择文字模型，通话总结独立保存自己的模型选择。</string>
     <string name="call_summary_selected_model">总结用模型</string>
     <string name="call_summary_model_unselected">尚未选择模型</string>
+    <string name="call_summary_deepseek_flash">使用 DeepSeek Flash</string>
+    <string name="call_summary_deepseek_flash_note">将已保存的转写片段发送给 DeepSeek 生成总结，不影响实时通话语音。</string>
     <string name="call_summary_auto_title">新通话自动总结</string>
     <string name="call_summary_auto_note">新通话结束后，空闲时总结已保存的转写；不会自动处理历史通话。</string>
     <string name="call_summary_provider_model_count">%1$d 个模型</string>

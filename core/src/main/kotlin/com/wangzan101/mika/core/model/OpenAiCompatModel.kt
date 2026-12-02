@@ -43,6 +43,8 @@ class OpenAiCompatModel(
     private val reasoningEffort: String? = null,
     private val maxOutputTokens: Int? = null,
     private val allowCompatibilityRetry: Boolean = true,
+    /** Only enabled by explicitly compatible, structured-output callers. */
+    private val jsonObjectResponse: Boolean = false,
 ) : StreamingChatModel {
     override val name: String get() = model
     private val endpoint = baseUrl.trimEnd('/') + "/chat/completions"
@@ -99,6 +101,7 @@ class OpenAiCompatModel(
                 put(if (completionLimit) "max_completion_tokens" else "max_tokens", it)
             }
             reasoningEffort?.let { put("reasoning_effort", it) }
+            if (jsonObjectResponse) putJsonObject("response_format") { put("type", "json_object") }
             // 思考只在带工具的请求里回传(工具调用一步接一步时要接着想);不带工具的旁路调用不需要
             val replayReasoning = tools.isNotEmpty()
             val wire = listOf(buildJsonObject { put("role", "system"); put("content", system) }) +

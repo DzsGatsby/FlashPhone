@@ -1,8 +1,8 @@
 <!-- translated-from: README.md @ deb26d8962f6 -->
 
 <div align="center">
-  <img src="../../app/src/main/res/drawable-nodpi/flash_phone_launcher.png" width="104" alt="Flash phone のアイコン" />
-  <h1>Flash phone</h1>
+  <img src="../../app/src/main/res/drawable-nodpi/flash_phone_launcher.png" width="104" alt="Flash のアイコン" />
+  <h1>Flash</h1>
   <p>お使いの SIM で電話を受けたりかけたりする Android 向け AI アシスタント。</p>
   <p>
     <a href="https://github.com/DzsGatsby/FlashPhone/releases/latest"><strong>APK をダウンロード</strong></a> ·
@@ -45,4 +45,4 @@ Mac/iPhoneブリッジは実験段階で、現在は開発機でAppleのiCloud/F
 
 ## プロジェクトとライセンス
 
-Flash phone は [wangzan101 とコントリビューターによる Mika](https://github.com/wangzan101/Mika) をベースにした独立プロジェクトです。[Apache-2.0](../../LICENSE)、[上流の著作権表示](../../NOTICE)、[サードパーティーの表示](../../licenses/THIRD_PARTY_NOTICES.md)、[貢献ガイド（英語）](../../.github/CONTRIBUTING.md)を参照してください。
+Flash は [wangzan101 とコントリビューターによる Mika](https://github.com/wangzan101/Mika) をベースにした独立プロジェクトです。[Apache-2.0](../../LICENSE)、[上流の著作権表示](../../NOTICE)、[サードパーティーの表示](../../licenses/THIRD_PARTY_NOTICES.md)、[貢献ガイド（英語）](../../.github/CONTRIBUTING.md)を参照してください。

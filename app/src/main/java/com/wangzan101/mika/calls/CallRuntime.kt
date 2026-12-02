@@ -154,6 +154,9 @@ class CallRuntime(private val app: MikaApp) {
             CallSummaryEngine.parseResponse(result.text, record, result.provider, result.model)
         }, automaticEnabled = { summarySettings.state.value.autoGenerate && !summarySettings.error.value }) }
     internal val summaryStates get() = summaries.states
+    internal val remoteSummarySettings get() = summarySettings.state
+    internal fun remoteAutoSummaryEnabled(): Boolean =
+        summarySettings.state.value.autoGenerate && !summarySettings.error.value
     internal fun summarizeHistory(id: String) = summaries.request(id)
     internal fun cancelHistorySummary(id: String) = summaries.cancel(id)
 

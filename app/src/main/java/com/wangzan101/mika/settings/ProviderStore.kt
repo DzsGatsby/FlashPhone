@@ -256,6 +256,7 @@ data class ClientSetup(
     val readTimeoutSeconds: Int? = null,
     /** A bounded auxiliary call must not retry or follow a different endpoint. */
     val singleRequest: Boolean = false,
+    val jsonObjectResponse: Boolean = false,
 )
 
 /** 「测试并保存」试调用(见 [ProviderStore.probe])的结果。 */
@@ -641,14 +642,21 @@ class ProviderStore(
         val p = provider(providerId) ?: return null
         // This endpoint rejects output limits; do not silently make an unbounded request.
         if (p.kind == ProviderConfig.Kind.ChatGpt) return null
-        val existing = _configs.value.firstOrNull { it.providerId == providerId && it.model == model }
-        val cfg = existing ?: ProviderConfig("call-summary", p.kind, p.baseUrl, model,
+        val modelId = DeepSeekFlashSummary.canonicalModel(p, model)
+        val deepSeek = DeepSeekFlashSummary.matches(p, modelId)
+        val existing = _configs.value.firstOrNull { it.providerId == providerId && it.model == modelId }
+        val cfg = if (deepSeek) ProviderConfig("call-summary", p.kind, DeepSeekFlashSummary.BASE_URL, modelId,
+            Capabilities(toolCalls = false, vision = false, contextTokens = 1_000_000, reasoning = false), p.name, p.id)
+        else existing ?: ProviderConfig("call-summary", p.kind, p.baseUrl, modelId,
             Capabilities(toolCalls = false, vision = false, contextTokens = 32_000, reasoning = false), p.name, p.id)
-        val listed = listedOf(cfg)
-        return modelFactory(cfg, providerKey(p.id), listed?.endpoint, ClientSetup(
+        val listed = if (deepSeek) null else listedOf(cfg)
+        val key = providerKey(p.id)
+        if (deepSeek && key.isNullOrBlank()) return null
+        return modelFactory(cfg, key, listed?.endpoint, ClientSetup(
             headers = headers(p.sessionHeader, ModelSession.fresh()), maxOutputTokens = maxOutputTokens,
             readTimeoutSeconds = readTimeoutSeconds, thinkingTypes = listed?.thinkingTypes, singleRequest = true,
-        )).metered(UsageSource(p.id, p.name, model, UsagePurpose.Other), usage)
+            reasoningEffort = if (deepSeek) "none" else null, jsonObjectResponse = deepSeek,
+        )).metered(UsageSource(p.id, p.name, modelId, UsagePurpose.Other), usage)
     }
 
     /**
@@ -879,7 +887,7 @@ class ProviderStore(
             ProviderConfig.Kind.OpenAiCompat ->
                 OpenAiCompatModel(baseUrl, apiKey, cfg.model, cfg.capabilities, http, endpoint?.reasoningField, setup.headers,
                     reasoningEffort = setup.reasoningEffort, maxOutputTokens = if (setup.singleRequest) setup.maxOutputTokens else null,
-                    allowCompatibilityRetry = !setup.singleRequest)
+                    allowCompatibilityRetry = !setup.singleRequest, jsonObjectResponse = setup.jsonObjectResponse)
             ProviderConfig.Kind.Anthropic -> AnthropicModel(
                 baseUrl, apiKey.orEmpty(), cfg.model, cfg.capabilities, http,
                 maxTokens = setup.maxOutputTokens,

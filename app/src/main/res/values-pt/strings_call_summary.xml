@@ -51,4 +51,6 @@
 
     <string name="call_summary_model_unavailable">O modelo selecionado não está disponível. Escolha outro.</string>
     <string name="call_summary_provider_unsupported">Este login por assinatura não está disponível para resumos de chamadas. Adicione um provedor com chave de API.</string>
+    <string name="call_summary_deepseek_flash">Usar DeepSeek Flash</string>
+    <string name="call_summary_deepseek_flash_note">Envia trechos da transcrição salva ao DeepSeek para gerar resumos. Não altera a voz durante a chamada.</string>
 </resources>

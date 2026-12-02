@@ -6,6 +6,9 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.test.*
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import org.junit.Assert.*
 import org.junit.Test
@@ -39,6 +42,48 @@ class CallDeviceResultsTest {
         assertEquals(0L, currentTime)
         assertNull(awaitDeviceCallRecord(workId, history))
         assertEquals(20_000L, currentTime)
+    }
+
+    @Test fun terminalIsImmediateAndValidatedSummaryCanArriveAfterIt() = runTest {
+        val record = pendingRecord()
+        val snap = RemoteCallSnapshot("ended", workId, "call", carrierEnded = true, workFinished = true)
+        val terminal = completedDeviceCallResult(snap, record, autoSummary = true)
+        assertEquals("pending", terminal["summary_status"]?.jsonPrimitive?.content)
+        assertEquals("needs_review", terminal["outcome"]?.jsonPrimitive?.content)
+        assertEquals("1", terminal["transcript"]?.jsonArray?.single()?.jsonObject?.get("line_id")?.jsonPrimitive?.content)
+        assertNull(terminal["call_summary"])
+        val history = MutableStateFlow(listOf(record))
+        val states = MutableStateFlow(mapOf(workId to CallSummaryStatus.RUNNING))
+        val config = MutableStateFlow(CallSummarySettings())
+        val pending = async { awaitRemoteCallSummary(workId, history, states, config, 45_000L) }
+        advanceTimeBy(2_000L)
+        assertFalse(pending.isCompleted)
+        val summary = CallSummary(1234L, "private-provider", "deepseek-flash", CallSummaryEngine.sourceFingerprint(record),
+            emptyList(), listOf(CallSummaryItem("未承诺办理", listOf(CallSummaryEvidence(1, "synthetic caller sentence")))),
+            emptyList(), emptyList())
+        history.value = listOf(record.copy(summary = summary))
+        val supplement = pending.await()
+        assertEquals("ready", supplement["summary_status"]?.jsonPrimitive?.content)
+        val details = supplement["call_summary"]!!.jsonObject
+        assertEquals("deepseek-flash", details["model"]?.jsonPrimitive?.content)
+        val item = details["confirmed"]!!.jsonArray.single().jsonObject
+        assertEquals("synthetic caller sentence", item["evidence"]!!.jsonArray.single().jsonObject["quote"]?.jsonPrimitive?.content)
+        assertFalse(details.toString().contains("private-provider"))
+        assertFalse(details.toString().contains(summary.sourceFingerprint))
+        assertEquals("not_requested", completedDeviceCallResult(snap, record, autoSummary = false)["summary_status"]?.jsonPrimitive?.content)
+    }
+
+    @Test fun timeoutOrFailedGenerationNeverFabricatesACompletedOutcome() = runTest {
+        val states = MutableStateFlow<Map<String, CallSummaryStatus>>(emptyMap())
+        val config = MutableStateFlow(CallSummarySettings())
+        val history = MutableStateFlow(listOf(pendingRecord()))
+        val expired = awaitRemoteCallSummary(workId, history, states, config, 150L)
+        assertEquals("unavailable", expired["summary_status"]?.jsonPrimitive?.content)
+        assertNull(expired["call_summary"])
+        states.value = mapOf(workId to CallSummaryStatus.TIMEOUT)
+        val failure = awaitRemoteCallSummary(workId, history, states, config, 150L)
+        assertEquals("failed", failure["summary_status"]?.jsonPrimitive?.content)
+        assertNull(failure["call_summary"])
     }
     @Test fun finalResultWriteFailureIsContainedInsteadOfEscapingTheApplicationCoroutine() = runTest {
         var failures = 0; var completions = 0
